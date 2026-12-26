@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MINZA FATHIMA — Smoothie Slider Showcase</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-center: #6ee7b7;
+      --bg-mid: #10b981;
+      --bg-edge: #065f46;
+      --accent: #fde68a;
+      --glow: rgba(253, 230, 138, 0.45);
+      --text-bg: rgba(255, 255, 255, 0.92);
+      --text-stroke: rgba(255, 255, 255, 0.24);
+      --card-shadow: rgba(6, 78, 59, 0.45);
+      --pill-active-text: #065f46;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #ffffff;
+      user-select: none;
+    }
+
+    /* Animated radial gradient backdrop layers for smooth cross-fade */
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(circle at 50% 48%, var(--bg-center) 0%, var(--bg-mid) 52%, var(--bg-edge) 100%);
+      transition: background 0.75s ease;
+    }
+
+    .bg-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+
+    .bg-layer.active {
+      opacity: 1;
+    }
+
+    /* 3D Orbiting MINZA FATHIMA Title Ring wrapping around the whole image */
+    .orbit-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      perspective: 1100px;
+    }
+
+    .orbit-back {
+      z-index: 4;
+    }
+
+    .orbit-front {
+      z-index: 15;
+    }
+
+    .orbit-char {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1;
+      color: #ffffff;
+      will-change: transform, opacity;
+      transform-origin: center center;
+      text-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      white-space: pre;
+    }
+
+    .orbit-char.is-dot {
+      color: var(--accent);
+      text-shadow: 0 0 18px var(--accent);
+    }
+
+    /* Subtle monumental watermark behind the 3D orbit */
+    .bg-typography-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+      will-change: transform;
+      transition: transform 0.25s ease-out;
+      opacity: 0.16;
+    }
+
+    .bg-typography-back {
+      z-index: 2;
+    }
+
+    .bg-typography-front {
+      z-index: 12;
+    }
+
+    .giant-line {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 0.85;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      text-align: center;
+      will-change: transform, opacity;
+      transition: transform 0.8s cubic-bezier(0.22, 1.15, 0.36, 1), opacity 0.6s ease;
+    }
+
+    .giant-line-top {
+      font-size: clamp(5.2rem, 19.5vw, 18rem);
+      color: var(--text-bg);
+      text-shadow: 0 18px 48px rgba(0, 0, 0, 0.14);
+      animation: idleDriftTop 7s ease-in-out infinite alternate;
+    }
+
+    .giant-line-bottom {
+      font-size: clamp(4.2rem, 15.6vw, 14.8rem);
+      color: var(--text-bg);
+      opacity: 0.88;
+      text-shadow: 0 18px 48px rgba(0, 0, 0, 0.14);
+      animation: idleDriftBottom 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes idleDriftTop {
+      0% { transform: translateX(-1.2%) scale(1); }
+      100% { transform: translateX(1.2%) scale(1.015); }
+    }
+
+    @keyframes idleDriftBottom {
+      0% { transform: translateX(1.2%) scale(1.015); }
+      100% { transform: translateX(-1.2%) scale(1); }
+    }
+
+    .bg-typography-wrap.shift-next .giant-line-top {
+      animation: wordSlideNextTop 0.78s cubic-bezier(0.22, 1.18, 0.36, 1), idleDriftTop 7s ease-in-out 0.78s infinite alternate;
+    }
+
+    .bg-typography-wrap.shift-next .giant-line-bottom {
+      animation: wordSlideNextBottom 0.78s cubic-bezier(0.22, 1.18, 0.36, 1), idleDriftBottom 7s ease-in-out 0.78s infinite alternate;
+    }
+
+    .bg-typography-wrap.shift-prev .giant-line-top {
+      animation: wordSlidePrevTop 0.78s cubic-bezier(0.22, 1.18, 0.36, 1), idleDriftTop 7s ease-in-out 0.78s infinite alternate;
+    }
+
+    .bg-typography-wrap.shift-prev .giant-line-bottom {
+      animation: wordSlidePrevBottom 0.78s cubic-bezier(0.22, 1.18, 0.36, 1), idleDriftBottom 7s ease-in-out 0.78s infinite alternate;
+    }
+
+    @keyframes wordSlideNextTop {
+      0% { transform: translateX(9%) scale(0.92); opacity: 0.35; }
+      100% { transform: translateX(0) scale(1); opacity: 1; }
+    }
+    @keyframes wordSlideNextBottom {
+      0% { transform: translateX(-9%) scale(0.92); opacity: 0.3; }
+      100% { transform: translateX(0) scale(1); opacity: 0.88; }
+    }
+    @keyframes wordSlidePrevTop {
+      0% { transform: translateX(-9%) scale(0.92); opacity: 0.35; }
+      100% { transform: translateX(0) scale(1); opacity: 1; }
+    }
+    @keyframes wordSlidePrevBottom {
+      0% { transform: translateX(9%) scale(0.92); opacity: 0.3; }
+      100% { transform: translateX(0) scale(1); opacity: 0.88; }
+    }
+
+    /* Floating theme particles (Smoothie Slider flying elements) */
+    .particles-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .particles-back { z-index: 4; }
+    .particles-front { z-index: 14; }
+
+    .floater {
+      position: absolute;
+      will-change: transform, opacity;
+      transition: transform 0.35s ease-out;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.18));
+    }
+
+    .floater-enter {
+      animation: burstIn 0.78s cubic-bezier(0.18, 1.32, 0.36, 1) var(--burst-delay, 0s) backwards,
+                 floatBob var(--dur, 4.8s) ease-in-out var(--delay, 0s) infinite alternate;
+    }
+
+    @keyframes burstIn {
+      0% {
+        transform: translate3d(var(--burst-x, 0px), var(--burst-y, 40px), 0) scale(0.15) rotate(-50deg);
+        opacity: 0;
+      }
+      100% {
+        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes floatBob {
+      0% { transform: translate3d(0, 0px, 0) rotate(var(--rot-start, -12deg)) scale(0.95); }
+      100% { transform: translate3d(var(--drift-x, 14px), var(--drift-y, -26px), 0) rotate(var(--rot-end, 14deg)) scale(1.06); }
+    }
+
+    /* Center hero frameless cutout carousel */
+    .hero-viewport {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      perspective: 1300px;
+      padding: 0 1rem;
+    }
+
+    .slide-track {
+      position: relative;
+      width: clamp(270px, 46vh, 460px);
+      height: clamp(340px, 64vh, 590px);
+      max-width: 84vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Frameless cutout container */
+    .portrait-card {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      will-change: transform, opacity;
+      transition:
+        transform 0.82s cubic-bezier(0.22, 1.22, 0.36, 1),
+        opacity 0.55s ease,
+        filter 0.55s ease;
+    }
+
+    .portrait-card img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 22px 26px var(--card-shadow));
+      transition: transform 0.5s cubic-bezier(0.22, 1.2, 0.36, 1), filter 0.6s ease;
+    }
+
+    .portrait-card.is-active {
+      opacity: 1;
+      z-index: 10;
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Living float + gentle sway animation on active cutout */
+    .portrait-card.is-active img {
+      animation: cutoutAlive 4.2s ease-in-out infinite;
+    }
+
+    .portrait-card.is-active:hover img {
+      filter:
+        drop-shadow(0 36px 42px var(--card-shadow))
+        drop-shadow(0 12px 22px rgba(0, 0, 0, 0.26));
+    }
+
+    @keyframes cutoutAlive {
+      0%   { transform: translate3d(0, 0px, 0) rotate(-1.4deg) scale(1); }
+      50%  { transform: translate3d(0, -14px, 0) rotate(1.4deg) scale(1.028); }
+      100% { transform: translate3d(0, 0px, 0) rotate(-1.4deg) scale(1); }
+    }
+
+    /* Smoothie-style curved arc exit/entrance */
+    .portrait-card.is-prev {
+      opacity: 0;
+      z-index: 5;
+      transform: translate3d(-115%, 56px, -160px) rotate(-20deg) scale(0.68);
+      filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .portrait-card.is-next {
+      opacity: 0;
+      z-index: 5;
+      transform: translate3d(115%, 56px, -160px) rotate(20deg) scale(0.68);
+      filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .portrait-card.is-hidden {
+      opacity: 0;
+      z-index: 1;
+      transform: translate3d(0, 80px, -220px) scale(0.6);
+      pointer-events: none;
+    }
+
+    /* Soft floating floor shadow under the cutout */
+    .floor-shadow {
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      width: 58%;
+      height: 24px;
+      transform: translateX(-50%);
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.34) 0%, transparent 72%);
+      filter: blur(9px);
+      pointer-events: none;
+      z-index: 2;
+      animation: shadowPulse 4.2s ease-in-out infinite;
+    }
+
+    @keyframes shadowPulse {
+      0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.72; }
+      50% { transform: translateX(-50%) scaleX(0.84); opacity: 0.42; }
+    }
+
+    .tilt-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.22s ease-out;
+    }
+
+    /* Glass buttons & flavor tabs */
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .nav-arrow {
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      transition: transform 0.22s cubic-bezier(0.22, 1.3, 0.36, 1), background 0.2s ease;
+    }
+
+    .nav-arrow:hover {
+      background: rgba(255, 255, 255, 0.32);
+      transform: scale(1.08);
+    }
+
+    .nav-arrow:active {
+      transform: scale(0.94);
+    }
+
+    .flavor-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.38rem 0.85rem 0.38rem 0.42rem;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.32s cubic-bezier(0.22, 1.15, 0.36, 1);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .flavor-tab:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .flavor-tab.active {
+      background: #ffffff;
+      color: var(--pill-active-text);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .flavor-tab .tab-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      object-fit: cover;
+      object-position: center 12%;
+      background: var(--bg-mid);
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      flex-shrink: 0;
+    }
+
+    .flavor-tab.active .tab-thumb {
+      border-color: var(--bg-mid);
+    }
+
+    /* Progress bar inside active tab during autoplay */
+    .tab-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--bg-mid);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .flavor-tab.active.autoplaying .tab-progress {
+      opacity: 0.85;
+      animation: fillProgress 4.5s linear infinite;
+    }
+
+    @keyframes fillProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    /* Modal / Lightbox */
+    .overlay-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(12, 14, 22, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .overlay-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Responsive adjustments for smaller screens */
+    @media (max-width: 640px) {
+      .slide-track {
+        width: min(80vw, 330px);
+        height: min(56vh, 430px);
+      }
+      .flavor-tab {
+        padding: 0.32rem 0.65rem 0.32rem 0.32rem;
+        font-size: 0.74rem;
+      }
+      .flavor-tab .tab-label {
+        display: none;
+      }
+      .flavor-tab.active .tab-label {
+        display: inline;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="stage" class="stage" aria-label="Minza Fathima Theme Slider">
+    <!-- 5 Cross-fading radial gradient backgrounds -->
+    <div id="bgLayers" aria-hidden="true"></div>
+
+    <!-- Subtle Watermark Behind 3D Orbit -->
+    <div id="bgTextBack" class="bg-typography-wrap bg-typography-back" aria-hidden="true">
+      <div class="giant-line giant-line-top">MINZA</div>
+      <div class="giant-line giant-line-bottom">FATHIMA</div>
+    </div>
+
+    <!-- 3D Rotating Title Ring: Back Arc (Passes Behind Cutout) -->
+    <div id="orbitBack" class="orbit-layer orbit-back" aria-hidden="true"></div>
+
+    <!-- Floating Decorative Particles (Behind Cutout) -->
+    <div id="particlesBack" class="particles-layer particles-back" aria-hidden="true"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="relative z-20 flex items-center justify-between gap-2 px-3 sm:px-8 pt-4 sm:pt-6">
+      <div class="glass-pill rounded-full px-3 sm:px-4 py-2 flex items-center gap-2 whitespace-nowrap shrink-0">
+        <span id="brandDot" class="w-2.5 h-2.5 rounded-full bg-amber-200 shadow-sm transition-colors duration-500 shrink-0"></span>
+        <span class="font-bold tracking-wider text-[11px] sm:text-sm uppercase" style="font-family: 'Outfit', sans-serif;">MINZA FATHIMA</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="autoplayBtn" type="button" class="glass-pill rounded-full px-3 sm:px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 hover:bg-white/25 transition cursor-pointer whitespace-nowrap" aria-label="Toggle autoplay">
+          <span id="autoplayIcon" class="inline-flex"></span>
+          <span id="autoplayLabel" class="hidden sm:inline">Playing</span>
+        </button>
+
+        <button id="galleryBtn" type="button" class="glass-pill rounded-full px-3 sm:px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 hover:bg-white/25 transition cursor-pointer whitespace-nowrap" aria-label="Open all photos">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span class="hidden sm:inline">All Looks</span>
+        </button>
+
+        <div id="slideCounter" class="glass-pill rounded-full px-3 sm:px-3.5 py-2 text-[11px] sm:text-xs font-bold tracking-wider tabular-nums whitespace-nowrap">
+          01 / 05
+        </div>
+      </div>
+    </header>
+
+    <!-- Center Hero Stage -->
+    <section class="hero-viewport" aria-live="polite">
+      <!-- Previous Arrow -->
+      <button id="prevBtn" type="button" class="nav-arrow glass-pill absolute left-3 sm:left-8 z-30 cursor-pointer" aria-label="Previous photo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+
+      <!-- 3D Floating Cutout Track -->
+      <div class="slide-track" id="slideTrack">
+        <div id="tiltShell" class="tilt-shell">
+          <!-- Cutout slides injected by JS -->
+        </div>
+        <div class="floor-shadow" aria-hidden="true"></div>
+      </div>
+
+      <!-- Next Arrow -->
+      <button id="nextBtn" type="button" class="nav-arrow glass-pill absolute right-3 sm:right-8 z-30 cursor-pointer" aria-label="Next photo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </section>
+
+    <!-- 3D Rotating Title Ring: Front Arc (Sweeps In Front Of Cutout) -->
+    <div id="orbitFront" class="orbit-layer orbit-front" aria-hidden="true"></div>
+    <div id="bgTextFront" class="hidden" aria-hidden="true"></div>
+
+    <!-- Floating Decorative Particles (In Front) -->
+    <div id="particlesFront" class="particles-layer particles-front" aria-hidden="true"></div>
+
+    <!-- Bottom Theme Info & Smoothie-Style Flavor Switcher Dock -->
+    <footer class="relative z-20 flex flex-col items-center gap-3 px-4 pb-5 sm:pb-7">
+      <div id="themeCaption" class="glass-pill rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium tracking-wide flex items-center gap-2 transition-all duration-300">
+        <span id="captionBadge" class="uppercase text-[10px] font-bold tracking-widest px-2 py-0.5 rounded-full bg-white/25">LOOK 01</span>
+        <span id="captionTitle" class="font-semibold">Emerald Glow</span>
+        <span class="opacity-50 hidden sm:inline">•</span>
+        <span id="captionSub" class="opacity-85 hidden sm:inline">Royal Velvet &amp; Gold Brocade</span>
+      </div>
+
+      <nav id="flavorTabs" class="glass-pill rounded-full p-1.5 flex items-center gap-1 sm:gap-1.5 max-w-full overflow-x-auto" aria-label="Select theme look">
+        <!-- Tabs injected by JS -->
+      </nav>
+    </footer>
+  </main>
+
+  <!-- Full-Screen Photo Lightbox -->
+  <div id="lightboxModal" class="overlay-modal" role="dialog" aria-modal="true" aria-label="Full photo view">
+    <div class="relative max-w-md w-full flex flex-col items-center gap-4">
+      <button id="closeLightboxBtn" type="button" class="self-end glass-pill rounded-full w-10 h-10 flex items-center justify-center text-white hover:bg-white/30 transition cursor-pointer" aria-label="Close photo view">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <div id="lightboxStage" class="w-full max-h-[75dvh] rounded-3xl overflow-hidden border-2 border-white/35 shadow-2xl p-5 flex items-center justify-center">
+        <img id="lightboxImg" src="" alt="Minza Fathima full portrait" class="max-w-full max-h-[68dvh] object-contain drop-shadow-2xl" />
+      </div>
+      <div id="lightboxCaption" class="text-sm font-semibold tracking-wide text-white/95"></div>
+    </div>
+  </div>
+
+  <!-- All Looks Gallery Modal -->
+  <div id="galleryModal" class="overlay-modal" role="dialog" aria-modal="true" aria-label="All Minza Fathima looks">
+    <div class="glass-pill rounded-3xl p-5 sm:p-6 max-w-3xl w-full max-h-[85dvh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold tracking-wide uppercase" style="font-family: 'Outfit', sans-serif;">MINZA FATHIMA</h2>
+          <p class="text-xs text-white/75">Choose a theme to jump straight to that look</p>
+        </div>
+        <button id="closeGalleryBtn" type="button" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center text-white hover:bg-white/30 transition cursor-pointer" aria-label="Close gallery">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="galleryGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <!-- Cards injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Replace these local paths with your own hosted image URLs if needed
+    const SLIDES = [
+      {
+        id: 'emerald',
+        shortName: 'Emerald',
+        title: 'Emerald Glow',
+        subtitle: 'Royal Velvet & Gold Brocade',
+        img: 'images/minza_1.png',
+        bgGradient: 'radial-gradient(circle at 50% 45%, #86efac 0%, #10b981 48%, #065f46 100%)',
+        bgMid: '#10b981',
+        accent: '#fde68a',
+        pillActiveText: '#065f46',
+        cardShadow: 'rgba(6, 78, 59, 0.5)',
+        particleColors: ['#fde68a', '#ffffff', '#6ee7b7', '#fcd34d', '#d1fae5'],
+        shapes: ['sparkle', 'petal', 'orb', 'diamond', 'star']
+      },
+      {
+        id: 'blush',
+        shortName: 'Blush',
+        title: 'Blush Petal',
+        subtitle: 'Pastel Rose & Pearl Charm',
+        img: 'images/minza_2.png',
+        bgGradient: 'radial-gradient(circle at 50% 45%, #ffe0ec 0%, #f472b6 50%, #be185d 100%)',
+        bgMid: '#ec4899',
+        accent: '#fff1f6',
+        pillActiveText: '#9d174d',
+        cardShadow: 'rgba(131, 24, 67, 0.46)',
+        particleColors: ['#ffffff', '#fbcfe8', '#fde68a', '#f9a8d4', '#fff5f7'],
+        shapes: ['heart', 'petal', 'pearl', 'sparkle', 'star']
+      },
+      {
+        id: 'berry',
+        shortName: 'Berry',
+        title: 'Berry Royale',
+        subtitle: 'Vibrant Magenta & Golden Veil',
+        img: 'images/minza_3.png',
+        bgGradient: 'radial-gradient(circle at 50% 45%, #f0abfc 0%, #c026d3 48%, #701a75 100%)',
+        bgMid: '#c026d3',
+        accent: '#fde047',
+        pillActiveText: '#701a75',
+        cardShadow: 'rgba(88, 28, 135, 0.5)',
+        particleColors: ['#fde047', '#ffffff', '#f5d0fe', '#facc15', '#e879f9'],
+        shapes: ['sparkle', 'orb', 'star', 'diamond', 'petal']
+      },
+      {
+        id: 'fiesta',
+        shortName: 'Fiesta',
+        title: 'Crimson Fiesta',
+        subtitle: 'Festive Red & Marigold Print',
+        img: 'images/minza_4.png',
+        bgGradient: 'radial-gradient(circle at 50% 45%, #fed7aa 0%, #fb7185 48%, #b91c1c 100%)',
+        bgMid: '#e11d48',
+        accent: '#fde68a',
+        pillActiveText: '#9f1239',
+        cardShadow: 'rgba(127, 29, 29, 0.48)',
+        particleColors: ['#fde047', '#ffffff', '#fdba74', '#fecdd3', '#fef08a'],
+        shapes: ['star', 'diamond', 'petal', 'sparkle', 'orb']
+      },
+      {
+        id: 'denim',
+        shortName: 'Denim',
+        title: 'Sky Denim',
+        subtitle: 'Cotton Candy & Playful Denim',
+        img: 'images/minza_5.png',
+        bgGradient: 'radial-gradient(circle at 50% 45%, #bae6fd 0%, #3b82f6 50%, #1e40af 100%)',
+        bgMid: '#2563eb',
+        accent: '#fbcfe8',
+        pillActiveText: '#1e3a8a',
+        cardShadow: 'rgba(30, 58, 138, 0.48)',
+        particleColors: ['#fbcfe8', '#ffffff', '#e0f2fe', '#f9a8d4', '#fde68a'],
+        shapes: ['heart', 'orb', 'sparkle', 'star', 'pearl']
+      }
+    ];
+
+    const PARTICLE_SLOTS = [
+      { layer: 'back', x: 9,  y: 20, size: 44, dur: 4.8, delay: 0.0, dx: 16, dy: -26, r0: -14, r1: 18, blur: 1,   bx: 140, by: 60 },
+      { layer: 'back', x: 85, y: 18, size: 48, dur: 5.6, delay: 0.3, dx: -18, dy: -22, r0: 12, r1: -16, blur: 1,  bx: -140, by: 60 },
+      { layer: 'back', x: 13, y: 74, size: 40, dur: 5.2, delay: 0.6, dx: 14, dy: -28, r0: -10, r1: 16, blur: 1.2, bx: 120, by: -60 },
+      { layer: 'back', x: 86, y: 72, size: 44, dur: 4.6, delay: 0.2, dx: -14, dy: -24, r0: 8, r1: -14, blur: 1,   bx: -120, by: -60 },
+      { layer: 'back', x: 26, y: 13, size: 28, dur: 4.2, delay: 0.4, dx: 12, dy: -18, r0: -18, r1: 18, blur: 0,   bx: 70, by: 80 },
+      { layer: 'back', x: 72, y: 15, size: 30, dur: 4.9, delay: 0.5, dx: -12, dy: -18, r0: 14, r1: -16, blur: 0,  bx: -70, by: 80 },
+      { layer: 'back', x: 71, y: 80, size: 32, dur: 5.0, delay: 0.8, dx: -12, dy: -20, r0: 12, r1: -12, blur: 0,  bx: -80, by: -70 },
+      { layer: 'front', x: 20, y: 36, size: 34, dur: 4.3, delay: 0.1, dx: 16, dy: -24, r0: -12, r1: 18, blur: 0,  bx: 110, by: 30 },
+      { layer: 'front', x: 77, y: 32, size: 36, dur: 4.7, delay: 0.4, dx: -16, dy: -22, r0: 10, r1: -18, blur: 0, bx: -110, by: 30 },
+      { layer: 'front', x: 24, y: 65, size: 26, dur: 3.9, delay: 0.2, dx: 12, dy: -18, r0: -16, r1: 14, blur: 0,  bx: 90, by: -40 },
+      { layer: 'front', x: 76, y: 61, size: 30, dur: 5.1, delay: 0.6, dx: -14, dy: -24, r0: 14, r1: -14, blur: 0, bx: -90, by: -40 },
+      { layer: 'front', x: 34, y: 24, size: 22, dur: 4.4, delay: 0.5, dx: 10, dy: -16, r0: -12, r1: 12, blur: 0,  bx: 50, by: 50 }
+    ];
+
+    let activeIndex = 0;
+    let isAutoplaying = true;
+    let autoplayTimer = null;
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    const stage = document.getElementById('stage');
+    const bgLayersEl = document.getElementById('bgLayers');
+    const tiltShell = document.getElementById('tiltShell');
+    const flavorTabsEl = document.getElementById('flavorTabs');
+    const bgTextBack = document.getElementById('bgTextBack');
+    const bgTextFront = document.getElementById('bgTextFront');
+    const orbitBack = document.getElementById('orbitBack');
+    const orbitFront = document.getElementById('orbitFront');
+    const particlesBack = document.getElementById('particlesBack');
+    const particlesFront = document.getElementById('particlesFront');
+    const slideCounter = document.getElementById('slideCounter');
+    const brandDot = document.getElementById('brandDot');
+    const captionBadge = document.getElementById('captionBadge');
+    const captionTitle = document.getElementById('captionTitle');
+    const captionSub = document.getElementById('captionSub');
+    const autoplayBtn = document.getElementById('autoplayBtn');
+    const autoplayIcon = document.getElementById('autoplayIcon');
+    const autoplayLabel = document.getElementById('autoplayLabel');
+    const galleryBtn = document.getElementById('galleryBtn');
+    const galleryModal = document.getElementById('galleryModal');
+    const galleryGrid = document.getElementById('galleryGrid');
+    const closeGalleryBtn = document.getElementById('closeGalleryBtn');
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxStage = document.getElementById('lightboxStage');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const closeLightboxBtn = document.getElementById('closeLightboxBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function createShapeSVG(shape, color, size) {
+      if (shape === 'sparkle') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none">
+          <path d="M20 2C21.5 13 27 18.5 38 20C27 21.5 21.5 27 20 38C18.5 27 13 21.5 2 20C13 18.5 18.5 13 20 2Z" fill="${color}" fill-opacity="0.94"/>
+        </svg>`;
+      }
+      if (shape === 'heart') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none">
+          <path d="M20 34.5C20 34.5 5 25.2 5 14.4C5 9.6 8.8 6 13.4 6C16.3 6 18.8 7.5 20 9.8C21.2 7.5 23.7 6 26.6 6C31.2 6 35 9.6 35 14.4C35 25.2 20 34.5 20 34.5Z" fill="${color}" fill-opacity="0.9"/>
+          <ellipse cx="13" cy="13" rx="3" ry="1.8" transform="rotate(-30 13 13)" fill="#ffffff" fill-opacity="0.58"/>
+        </svg>`;
+      }
+      if (shape === 'petal') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none">
+          <path d="M20 4C28 10 33 18 30 28C27 35 19 37 14 33C8 28 8 16 20 4Z" fill="${color}" fill-opacity="0.88"/>
+          <path d="M20 8C23 15 24 22 21 30" stroke="#ffffff" stroke-opacity="0.48" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (shape === 'diamond') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none">
+          <rect x="20" y="4" width="22" height="22" rx="4" transform="rotate(45 20 4)" fill="${color}" fill-opacity="0.9"/>
+        </svg>`;
+      }
+      if (shape === 'pearl' || shape === 'orb') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="14" fill="${color}" fill-opacity="0.9"/>
+          <ellipse cx="15" cy="14" rx="4.5" ry="2.8" transform="rotate(-30 15 14)" fill="#ffffff" fill-opacity="0.68"/>
+        </svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none">
+        <path d="M20 4L24.5 14.2L35.5 15.4L27.2 22.8L29.5 33.6L20 28L10.5 33.6L12.8 22.8L4.5 15.4L15.5 14.2L20 4Z" fill="${color}" fill-opacity="0.92"/>
+      </svg>`;
+    }
+
+    function renderParticles(slide) {
+      particlesBack.innerHTML = '';
+      particlesFront.innerHTML = '';
+
+      PARTICLE_SLOTS.forEach((slot, idx) => {
+        const el = document.createElement('div');
+        el.className = 'floater floater-enter';
+        el.style.left = `${slot.x}%`;
+        el.style.top = `${slot.y}%`;
+        el.style.setProperty('--dur', `${slot.dur}s`);
+        el.style.setProperty('--delay', `${slot.delay}s`);
+        el.style.setProperty('--burst-delay', `${(idx % 5) * 0.04}s`);
+        el.style.setProperty('--burst-x', `${slot.bx}px`);
+        el.style.setProperty('--burst-y', `${slot.by}px`);
+        el.style.setProperty('--drift-x', `${slot.dx}px`);
+        el.style.setProperty('--drift-y', `${slot.dy}px`);
+        el.style.setProperty('--rot-start', `${slot.r0}deg`);
+        el.style.setProperty('--rot-end', `${slot.r1}deg`);
+        if (slot.blur > 0) {
+          el.style.filter = `blur(${slot.blur}px) drop-shadow(0 10px 14px rgba(0,0,0,0.14))`;
+        }
+        const shape = slide.shapes[idx % slide.shapes.length];
+        const color = slide.particleColors[idx % slide.particleColors.length];
+        el.innerHTML = createShapeSVG(shape, color, slot.size);
+
+        if (slot.layer === 'back') {
+          particlesBack.appendChild(el);
+        } else {
+          particlesFront.appendChild(el);
+        }
+      });
+    }
+
+    function buildInitialDOM() {
+      bgLayersEl.innerHTML = SLIDES.map((s, i) => `
+        <div class="bg-layer ${i === 0 ? 'active' : ''}" data-bg="${i}" style="background: ${s.bgGradient};"></div>
+      `).join('');
+
+      tiltShell.innerHTML = SLIDES.map((s, i) => `
+        <div class="portrait-card ${i === 0 ? 'is-active' : 'is-next'}" data-slide="${i}" role="button" tabindex="${i === 0 ? '0' : '-1'}" aria-label="View ${s.title} portrait full screen">
+          <img src="${s.img}" alt="Minza Fathima — ${s.title}" />
+        </div>
+      `).join('');
+
+      tiltShell.querySelectorAll('.portrait-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.dataset.slide);
+          if (idx === activeIndex) {
+            openLightbox(SLIDES[idx]);
+          }
+        });
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const idx = Number(card.dataset.slide);
+            if (idx === activeIndex) openLightbox(SLIDES[idx]);
+          }
+        });
+      });
+
+      flavorTabsEl.innerHTML = SLIDES.map((s, i) => `
+        <button type="button" class="flavor-tab ${i === 0 ? 'active' : ''}" data-tab="${i}" aria-label="Switch to ${s.title}">
+          <img class="tab-thumb" src="${s.img}" alt="" />
+          <span class="tab-label">${s.shortName}</span>
+          <span class="tab-progress"></span>
+        </button>
+      `).join('');
+
+      flavorTabsEl.querySelectorAll('.flavor-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.dataset.tab);
+          if (target !== activeIndex) {
+            const dir = target > activeIndex ? 'next' : 'prev';
+            goToSlide(target, dir);
+          }
+        });
+      });
+
+      galleryGrid.innerHTML = SLIDES.map((s, i) => `
+        <button type="button" class="group text-left rounded-2xl overflow-hidden border-2 border-white/25 hover:border-white transition bg-white/10 cursor-pointer flex flex-col" data-gallery="${i}">
+          <div class="aspect-[3/4] w-full overflow-hidden flex items-end justify-center pt-3 px-2" style="background:${s.bgGradient};">
+            <img src="${s.img}" alt="Minza Fathima — ${s.title}" class="max-h-full max-w-full object-contain group-hover:scale-105 transition duration-300 drop-shadow-lg" />
+          </div>
+          <div class="p-2.5 flex items-center justify-between gap-1 bg-black/20">
+            <span class="text-xs font-bold text-white truncate">${s.title}</span>
+            <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${s.bgMid};"></span>
+          </div>
+        </button>
+      `).join('');
+
+      galleryGrid.querySelectorAll('[data-gallery]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.dataset.gallery);
+          closeGallery();
+          if (target !== activeIndex) {
+            goToSlide(target, target > activeIndex ? 'next' : 'prev');
+          }
+        });
+      });
+
+      updateAutoplayUI();
+      applyTheme(0, null);
+      if (isAutoplaying) {
+        restartAutoplayInterval();
+      }
+    }
+
+    function applyTheme(index, direction) {
+      const slide = SLIDES[index];
+      const root = document.documentElement;
+      root.style.setProperty('--bg-mid', slide.bgMid);
+      root.style.setProperty('--accent', slide.accent);
+      root.style.setProperty('--pill-active-text', slide.pillActiveText);
+      root.style.setProperty('--card-shadow', slide.cardShadow);
+
+      bgLayersEl.querySelectorAll('.bg-layer').forEach((layer, i) => {
+        layer.classList.toggle('active', i === index);
+      });
+
+      const total = SLIDES.length;
+      const prevIdx = (index - 1 + total) % total;
+      const nextIdx = (index + 1) % total;
+
+      tiltShell.querySelectorAll('.portrait-card').forEach((card, i) => {
+        card.classList.remove('is-active', 'is-prev', 'is-next', 'is-hidden');
+        if (i === index) {
+          card.classList.add('is-active');
+          card.setAttribute('tabindex', '0');
+        } else if (i === prevIdx) {
+          card.classList.add('is-prev');
+          card.setAttribute('tabindex', '-1');
+        } else if (i === nextIdx) {
+          card.classList.add('is-next');
+          card.setAttribute('tabindex', '-1');
+        } else {
+          card.classList.add('is-hidden');
+          card.setAttribute('tabindex', '-1');
+        }
+      });
+
+      if (direction) {
+        const cls = direction === 'next' ? 'shift-next' : 'shift-prev';
+        [bgTextBack, bgTextFront].forEach((el) => {
+          el.classList.remove('shift-next', 'shift-prev');
+          void el.offsetWidth;
+          el.classList.add(cls);
+        });
+      }
+
+      flavorTabsEl.querySelectorAll('.flavor-tab').forEach((tab, i) => {
+        const isCurrent = i === index;
+        tab.classList.toggle('active', isCurrent);
+        tab.classList.toggle('autoplaying', isCurrent && isAutoplaying);
+        const prog = tab.querySelector('.tab-progress');
+        if (prog) {
+          prog.style.animation = 'none';
+          void prog.offsetWidth;
+          prog.style.animation = '';
+        }
+      });
+
+      slideCounter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      brandDot.style.backgroundColor = slide.accent;
+      captionBadge.textContent = `LOOK 0${index + 1}`;
+      captionTitle.textContent = slide.title;
+      captionSub.textContent = slide.subtitle;
+
+      renderParticles(slide);
+    }
+
+    function goToSlide(newIndex, direction = 'next') {
+      activeIndex = (newIndex + SLIDES.length) % SLIDES.length;
+      orbitBoost = direction === 'next' ? 0.085 : -0.085;
+      applyTheme(activeIndex, direction);
+      if (isAutoplaying) {
+        restartAutoplayInterval();
+      }
+    }
+
+    function restartAutoplayInterval() {
+      if (autoplayTimer) clearInterval(autoplayTimer);
+      autoplayTimer = setInterval(() => {
+        if (!lightboxModal.classList.contains('open') && !galleryModal.classList.contains('open')) {
+          goToSlide(activeIndex + 1, 'next');
+        }
+      }, 4500);
+    }
+
+    function updateAutoplayUI() {
+      if (isAutoplaying) {
+        autoplayIcon.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
+        autoplayLabel.textContent = 'Playing';
+      } else {
+        autoplayIcon.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8L19.2 12L7 19.2V4.8Z"/></svg>`;
+        autoplayLabel.textContent = 'Autoplay';
+      }
+      flavorTabsEl.querySelectorAll('.flavor-tab').forEach((tab, i) => {
+        tab.classList.toggle('autoplaying', i === activeIndex && isAutoplaying);
+      });
+    }
+
+    function toggleAutoplay() {
+      isAutoplaying = !isAutoplaying;
+      if (isAutoplaying) {
+        restartAutoplayInterval();
+      } else if (autoplayTimer) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = null;
+      }
+      updateAutoplayUI();
+    }
+
+    function openLightbox(slide) {
+      lightboxStage.style.background = slide.bgGradient;
+      lightboxImg.src = slide.img;
+      lightboxCaption.textContent = `MINZA FATHIMA — ${slide.title} (${slide.subtitle})`;
+      lightboxModal.classList.add('open');
+    }
+
+    function closeLightbox() {
+      lightboxModal.classList.remove('open');
+    }
+
+    function openGallery() {
+      galleryModal.classList.add('open');
+    }
+
+    function closeGallery() {
+      galleryModal.classList.remove('open');
+    }
+
+    prevBtn.addEventListener('click', () => goToSlide(activeIndex - 1, 'prev'));
+    nextBtn.addEventListener('click', () => goToSlide(activeIndex + 1, 'next'));
+    autoplayBtn.addEventListener('click', toggleAutoplay);
+    galleryBtn.addEventListener('click', openGallery);
+    closeGalleryBtn.addEventListener('click', closeGallery);
+    closeLightboxBtn.addEventListener('click', closeLightbox);
+
+    galleryModal.addEventListener('click', (e) => {
+      if (e.target === galleryModal) closeGallery();
+    });
+    lightboxModal.addEventListener('click', (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        closeGallery();
+        return;
+      }
+      if (lightboxModal.classList.contains('open') || galleryModal.classList.contains('open')) return;
+      if (e.key === 'ArrowRight') goToSlide(activeIndex + 1, 'next');
+      if (e.key === 'ArrowLeft') goToSlide(activeIndex - 1, 'prev');
+    });
+
+    stage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    stage.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 45) {
+        if (diff > 0) goToSlide(activeIndex + 1, 'next');
+        else goToSlide(activeIndex - 1, 'prev');
+      }
+    }, { passive: true });
+
+    stage.addEventListener('mousemove', (e) => {
+      if (window.innerWidth < 640) return;
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+
+      bgTextBack.style.transform = `translate3d(${nx * -20}px, ${ny * -12}px, 0)`;
+      bgTextFront.style.transform = `translate3d(${nx * -20}px, ${ny * -12}px, 0)`;
+      particlesBack.style.transform = `translate3d(${nx * -30}px, ${ny * -18}px, 0)`;
+      particlesFront.style.transform = `translate3d(${nx * 28}px, ${ny * 18}px, 0)`;
+      tiltShell.style.transform = `rotateY(${nx * 10}deg) rotateX(${ny * -7}deg)`;
+    });
+
+    stage.addEventListener('mouseleave', () => {
+      bgTextBack.style.transform = '';
+      bgTextFront.style.transform = '';
+      particlesBack.style.transform = '';
+      particlesFront.style.transform = '';
+      tiltShell.style.transform = '';
+    });
+
+    // 3D Orbiting MINZA FATHIMA Title Ring Engine
+    const ORBIT_TEXT = 'MINZA FATHIMA  ✦  MINZA FATHIMA  ✦  ';
+    const orbitChars = [];
+    let orbitAngle = 0;
+    let orbitBoost = 0;
+    let orbitMouseTiltX = 0;
+    let orbitMouseTiltZ = 0;
+    let orbitRafId = null;
+
+    function initOrbitRing() {
+      orbitBack.innerHTML = '';
+      orbitFront.innerHTML = '';
+      orbitChars.length = 0;
+
+      const chars = Array.from(ORBIT_TEXT);
+      chars.forEach((ch, idx) => {
+        const span = document.createElement('span');
+        span.className = 'orbit-char' + (ch === '✦' ? ' is-dot' : '');
+        span.textContent = ch;
+        orbitBack.appendChild(span);
+        orbitChars.push({
+          el: span,
+          idx,
+          total: chars.length,
+          inFront: false
+        });
+      });
+
+      if (orbitRafId) cancelAnimationFrame(orbitRafId);
+      animateOrbitRing();
+    }
+
+    function animateOrbitRing() {
+      const vw = window.innerWidth;
+      const isMobile = vw < 640;
+
+      const radiusX = isMobile ? Math.min(vw * 0.44, 178) : Math.min(vw * 0.28, 325);
+      const radiusZ = isMobile ? Math.min(vw * 0.38, 155) : Math.min(vw * 0.24, 275);
+      const fontSize = isMobile ? Math.max(26, Math.min(vw * 0.082, 36)) : Math.max(40, Math.min(vw * 0.048, 62));
+
+      const tiltX = (0.31 + orbitMouseTiltX * 0.08);
+      const tiltZ = (-0.12 + orbitMouseTiltZ * 0.06);
+      const perspective = 950;
+
+      orbitAngle += 0.0085 + orbitBoost;
+      orbitBoost *= 0.92;
+      if (Math.abs(orbitBoost) < 0.0002) orbitBoost = 0;
+
+      const step = (Math.PI * 2) / orbitChars.length;
+
+      for (let i = 0; i < orbitChars.length; i++) {
+        const item = orbitChars[i];
+        const theta = orbitAngle + i * step;
+
+        const sinT = Math.sin(theta);
+        const cosT = Math.cos(theta);
+
+        const x = radiusX * sinT;
+        const z = radiusZ * cosT;
+        const y = z * Math.sin(tiltX) + x * Math.sin(tiltZ);
+
+        const scale = perspective / (perspective - z);
+        const rotYDeg = (theta * 180) / Math.PI;
+        const rotZDeg = (tiltZ * 180) / Math.PI * cosT;
+
+        const isFront = z >= 0;
+        if (isFront !== item.inFront) {
+          item.inFront = isFront;
+          if (isFront) {
+            orbitFront.appendChild(item.el);
+          } else {
+            orbitBack.appendChild(item.el);
+          }
+        }
+
+        const depthNorm = (cosT + 1) * 0.5;
+        const opacity = isFront ? (0.78 + depthNorm * 0.22) : (0.32 + depthNorm * 0.34);
+
+        item.el.style.fontSize = `${fontSize}px`;
+        item.el.style.opacity = opacity.toFixed(3);
+        item.el.style.transform = `translate3d(-50%, -50%, 0) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotateZ(${rotZDeg.toFixed(1)}deg) rotateY(${rotYDeg.toFixed(1)}deg)`;
+      }
+
+      orbitRafId = requestAnimationFrame(animateOrbitRing);
+    }
+
+    stage.addEventListener('mousemove', (e) => {
+      if (window.innerWidth < 640) return;
+      orbitMouseTiltZ = (e.clientX / window.innerWidth - 0.5) * 2;
+      orbitMouseTiltX = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    stage.addEventListener('mouseleave', () => {
+      orbitMouseTiltX = 0;
+      orbitMouseTiltZ = 0;
+    });
+
+    buildInitialDOM();
+    initOrbitRing();
+  </script>
+</body>
+</html>
